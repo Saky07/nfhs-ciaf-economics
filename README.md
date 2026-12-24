@@ -37,9 +37,13 @@ This repository contains **code only — no survey data is included.**
   NFHS-6 fact sheets are public but the **unit-level microdata has not been
   released yet**, so the NFHS-6 run is **pending the release of NFHS-6 microdata**.
 
-- **Results:** the figures and metrics are produced by running the pipeline on the
-  NFHS-5 microdata and are therefore **pending data access** — this repo publishes
-  the method, not the numbers.
+- **Status / results:** the NFHS-5 data request has been **submitted to the DHS
+  Program and is awaiting approval**; the microdata is not yet in hand, so the
+  pipeline has **not yet been run on real data** and this repository currently
+  publishes the **method, not results**. Once DHS access is granted, the pipeline
+  will be run on the NFHS-5 Children's Recode and the aggregate outputs (metrics
+  table, SHAP importance, concentration index — not the microdata) will be added
+  here. The NFHS-6 extension remains pending the release of NFHS-6 microdata.
 
 > A small synthetic data generator (`src/generate_synthetic.py`) is included **only
 > as a smoke test** so the pipeline can be executed without the restricted data. It
@@ -91,7 +95,7 @@ Switching between the two is a one-line change in `config.yaml` (`data.source`).
 ## Repository layout
 
 ```
-nfhs6-ciaf-economics/
+nfhs-ciaf-economics/
 ├── README.md
 ├── PROPOSAL.md                 # research proposal
 ├── LITERATURE_REVIEW.md        # literature review
