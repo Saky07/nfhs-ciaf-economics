@@ -1,0 +1,26 @@
+# Pipeline configuration
+data:
+  # "synthetic" (default, no download) or "dta" (real NFHS Children's Recode)
+  source: synthetic
+  synthetic_csv: data/raw/synthetic_kr.csv
+  dta_path: data/raw/IAKR7EFL.DTA   # set to your real NFHS-5/-6 KR file
+  processed: data/processed/analytic.csv
+  n_synthetic: 20000
+  random_seed: 42
+
+target:
+  z_threshold: -2.0          # SD cutoff for anthropometric failure
+
+features:
+  economic: [v190, v191, v481, v714]
+  maternal: [v106, mother_bmi, mother_height_cm]
+  child:    [hw1, b4, bord, m18]
+  wash:     [improved_sanitation, improved_water, residence_rural]
+
+modeling:
+  test_size: 0.25
+  cv_folds: 5
+  random_seed: 42
+
+inequality:
+  rank_var: v191             # wealth factor score used to rank households

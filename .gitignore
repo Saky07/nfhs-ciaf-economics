@@ -1,0 +1,16 @@
+# DHS microdata must NOT be redistributed
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# outputs
+outputs/
+*.png
+!docs/*.png
