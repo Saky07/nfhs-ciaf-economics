@@ -22,11 +22,17 @@ def main():
     feats = [c for c in feature_list(cfg) if c in df.columns]
     econ = [c for c in cfg["features"]["economic"] if c in feats]
 
-    X = df[feats].fillna(df[feats].median(numeric_only=True))
+    X = df[feats]
     y = df["ciaf"].astype(int)
     seed = cfg["modeling"]["random_seed"]
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25,
                                           stratify=y, random_state=seed)
+
+    # Impute using the TRAINING split only (fit on train, apply to test).
+    from sklearn.impute import SimpleImputer
+    imp = SimpleImputer(strategy="median").fit(Xtr)
+    Xtr = pd.DataFrame(imp.transform(Xtr), columns=feats, index=Xtr.index)
+    Xte = pd.DataFrame(imp.transform(Xte), columns=feats, index=Xte.index)
 
     model = RandomForestClassifier(n_estimators=400, min_samples_leaf=20,
                                    class_weight="balanced", n_jobs=-1,
@@ -75,11 +81,10 @@ def main():
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
-        ax = imp.head(12)[::-1].plot.barh(figsize=(7, 5))
-        ax.set_title("Feature importance for CIAF (economic features highlighted)")
-        for i, f_ in enumerate(imp.head(12)[::-1].index):
-            if f_ in econ:
-                ax.get_children()[i].set_color("crimson")
+        top = imp.head(12)[::-1]
+        colors = ["crimson" if f_ in econ else "#34495e" for f_ in top.index]
+        ax = top.plot.barh(figsize=(7, 5), color=colors)
+        ax.set_title("Feature importance for CIAF (economic features in red)")
         plt.tight_layout()
         plt.savefig(os.path.join(OUTDIR, "feature_importance.png"), dpi=130)
         print(f"Saved plot -> {OUTDIR}/feature_importance.png")

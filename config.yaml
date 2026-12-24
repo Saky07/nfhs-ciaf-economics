@@ -11,6 +11,16 @@ data:
 target:
   z_threshold: -2.0          # SD cutoff for anthropometric failure
 
+# Feature columns the model uses. Some are standard DHS recode variables; others
+# (mother_bmi, mother_height_cm, improved_sanitation, improved_water,
+# residence_rural) are DERIVED from recode variables for a real KR file by
+# src/data_prep.derive_dhs_features(), which maps:
+#   residence_rural      <- v025 (==2)
+#   mother_bmi           <- v445 / 100
+#   mother_height_cm     <- v438 / 10
+#   improved_sanitation  <- v116 (code set — verify against NFHS-5 codebook)
+#   improved_water       <- v113 (code set — verify against NFHS-5 codebook)
+#   weight               <- v005 / 1e6  (DHS sample weight)
 features:
   economic: [v190, v191, v481, v714]
   maternal: [v106, mother_bmi, mother_height_cm]

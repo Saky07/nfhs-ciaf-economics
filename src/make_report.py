@@ -68,7 +68,7 @@ def chart_ciaf_by_wealth(df):
 
 def chart_roc(df, cfg):
     feats = [c for c in feature_list(cfg) if c in df.columns]
-    X = df[feats].fillna(df[feats].median(numeric_only=True))
+    X = df[feats]                       # imputation happens inside each Pipeline
     y = df["ciaf"].astype(int)
     seed = cfg["modeling"]["random_seed"]
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y,
@@ -141,6 +141,17 @@ def main():
     prev = metrics["prevalence"] * 100
     econ_share = interp["economic_importance_share"] * 100
     ci = ineq["concentration_index"]
+    if ci < 0:
+        ineq_dir = ("lies above the line of equality, meaning anthropometric "
+                    "failure is disproportionately borne by poorer households")
+        ineq_tail = "a negative value confirms failure is concentrated among the poor"
+    elif ci > 0:
+        ineq_dir = ("lies below the line of equality, meaning anthropometric "
+                    "failure is disproportionately borne by richer households")
+        ineq_tail = "a positive value indicates failure is concentrated among the better-off"
+    else:
+        ineq_dir = "tracks the line of equality"
+        ineq_tail = "a value near zero indicates little socioeconomic inequality"
 
     rows = "".join(
         f"<tr><td>{k}</td><td>{v['cv_roc_auc']:.3f}</td>"
@@ -211,11 +222,9 @@ compared on held-out children.</p>
 <h2>4. How unequal is the burden? (health economics)</h2>
 <div class="row">
  <div><img src="data:image/png;base64,{b_conc}"></div>
- <div><p>The concentration curve lies above the line of equality, meaning
-   anthropometric failure is disproportionately borne by poorer households. The
+ <div><p>The concentration curve {ineq_dir}. The
    concentration index is <b>{ci:+.3f}</b> (Erreygers-corrected
-   {ineq['erreygers_index']:+.3f}); a negative value confirms failure is
-   concentrated among the poor.</p></div>
+   {ineq['erreygers_index']:+.3f}); {ineq_tail}.</p></div>
 </div>
 
 <p class="foot">Outcome: CIAF (stunting OR wasting OR underweight, z &lt; -2 SD).

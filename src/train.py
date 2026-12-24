@@ -12,6 +12,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split, cross_val
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss
 from src import load_config
@@ -21,24 +22,37 @@ OUTDIR = "outputs"
 
 
 def get_models(seed):
+    """Each model is a Pipeline with median imputation INSIDE it, so the imputer
+    is refit on the training fold only (no train/test leakage)."""
+    imp = lambda: SimpleImputer(strategy="median")
     models = {
         "logreg": Pipeline([
+            ("impute", imp()),
             ("scale", StandardScaler()),
             ("clf", LogisticRegression(max_iter=2000, class_weight="balanced")),
         ]),
-        "random_forest": RandomForestClassifier(
-            n_estimators=400, max_depth=None, min_samples_leaf=20,
-            class_weight="balanced", n_jobs=-1, random_state=seed),
+        "random_forest": Pipeline([
+            ("impute", imp()),
+            ("clf", RandomForestClassifier(
+                n_estimators=400, max_depth=None, min_samples_leaf=20,
+                class_weight="balanced", n_jobs=-1, random_state=seed)),
+        ]),
     }
     try:
         from xgboost import XGBClassifier
-        models["xgboost"] = XGBClassifier(
-            n_estimators=400, max_depth=5, learning_rate=0.05,
-            subsample=0.9, colsample_bytree=0.9, eval_metric="logloss",
-            random_state=seed, n_jobs=-1)
+        models["xgboost"] = Pipeline([
+            ("impute", imp()),
+            ("clf", XGBClassifier(
+                n_estimators=400, max_depth=5, learning_rate=0.05,
+                subsample=0.9, colsample_bytree=0.9, eval_metric="logloss",
+                random_state=seed, n_jobs=-1)),
+        ])
     except ImportError:
         from sklearn.ensemble import GradientBoostingClassifier
-        models["gradient_boosting"] = GradientBoostingClassifier(random_state=seed)
+        models["gradient_boosting"] = Pipeline([
+            ("impute", imp()),
+            ("clf", GradientBoostingClassifier(random_state=seed)),
+        ])
     return models
 
 
@@ -47,7 +61,7 @@ def main():
     df = pd.read_csv(cfg["data"]["processed"])
     feats = [c for c in feature_list(cfg) if c in df.columns]
 
-    X = df[feats].fillna(df[feats].median(numeric_only=True))
+    X = df[feats]                       # imputation happens inside each Pipeline
     y = df["ciaf"].astype(int)
 
     seed = cfg["modeling"]["random_seed"]

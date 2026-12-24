@@ -52,7 +52,7 @@ This repository contains **code only — no survey data is included.**
 
 | Step | Script | What it does |
 |------|--------|--------------|
-| Outcome + features | `src/data_prep.py` | Builds binary **CIAF** (stunting/wasting/underweight, z < −2 SD) and the 6-group Nandy classification; assembles economic, maternal, child, and WASH features |
+| Outcome + features | `src/data_prep.py` | Builds binary **CIAF** (stunting/wasting/underweight, z < −2 SD) and the Nandy classification (A–F, Y, plus a rare residual); derives features from real DHS recode variables; drops children with missing anthropometry |
 | Modeling | `src/train.py` | Logistic Regression, Random Forest, XGBoost with stratified CV; ROC-AUC, PR-AUC, Brier |
 | Interpretation | `src/interpret.py` | SHAP global importance + the **economic-feature share** of predictive power |
 | Inequality | `src/inequality.py` | Wagstaff / Erreygers **concentration index** for CIAF |
@@ -112,6 +112,14 @@ nfhs6-ciaf-economics/
 
 ## Notes
 - Analysis is **cross-sectional**: results are associations, not causal effects.
+- Children with missing/flagged anthropometry are **dropped** (not assumed to be
+  non-failures); all three z-scores are required to classify a child.
+- Descriptive prevalence and the concentration index are **weighted** by the DHS
+  sample weight (`v005/1e6`); the predictive models are trained unweighted (a
+  modelling choice, not a population estimate). Survey design (clusters/strata)
+  is not used for standard errors.
+- The `improved_sanitation` / `improved_water` derivations use standard code
+  sets that should be **verified against the NFHS-5 codebook** before reporting.
 - CIAF has known limitations (equal weighting of failure types; does not capture
   overweight / the double burden; prevalence depends on the growth standard used —
   this project uses WHO 2006).

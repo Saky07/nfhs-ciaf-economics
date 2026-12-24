@@ -8,7 +8,9 @@ Concentration index (CI):
 where R_i is the fractional rank of household i in the wealth distribution.
 - CI < 0  => the outcome is concentrated among the POOR (expected for CIAF).
 - CI in [-1, 1]. For a binary outcome we also report the Erreygers-corrected
-  index, which rescales by the feasible range 4*mean*(1-mean).
+  index E = 4 * mean * CI (the Erreygers normalisation for a 0/1 outcome, whose
+  attainment range is 1). Note: 4*mean*(1-mean) is the separate Wagstaff
+  normalisation denominator, not Erreygers.
 """
 import json
 import os
